@@ -9,7 +9,7 @@ OUT = sys.argv[1]
 MAN = json.load(open(sys.argv[2], encoding="utf-8"))
 SITE = "https://jichu.art"
 E = html.escape
-ASSET_V = "42"   # bump when site.css or the scripts change, so browsers do not reuse a cached copy
+ASSET_V = "43"   # bump when site.css or the scripts change, so browsers do not reuse a cached copy
 STILL_V = "e1"    # bump when the home stills or the home share picture are re-rendered (they are cached for 30 days)
 
 # Visitor statistics (GoatCounter: no cookies, so no consent banner). Empty = off.
