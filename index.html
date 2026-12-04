@@ -40,11 +40,12 @@
 <main id="main">
 <section class="hero hero-pt">
   <figure class="hero-media">
-    <canvas class="hero-live" aria-hidden="true"></canvas>
+    <!-- the still first, the canvas after it: the canvas sits on top, takes the drags, and fades in over the still -->
     <picture class="hero-still">
       <source media="(max-aspect-ratio: 1/1)" srcset="assets/img/home/studio-tall-720.webp?v=e1 720w" sizes="100vw" width="720" height="1440">
       <img src="assets/img/home/studio-1600.webp?v=e1" srcset="assets/img/home/studio-1000.webp?v=e1 1000w, assets/img/home/studio-1600.webp?v=e1 1600w" sizes="100vw" width="1600" height="900" alt="The letters JICHU · ART in slim brushed champagne metal, standing on a wet black floor in front of a thin arch of light, which the floor reflects into a full ring. The H is neon tubes and the dot a glowing sphere; the arch glows in soft warm and cool tones, which in the live version slowly flow" fetchpriority="high">
     </picture>
+    <canvas class="hero-live" aria-hidden="true"></canvas>
     <figcaption><span class="cap-live">Path traced live in your browser<span class="cap-more">: brushed champagne metal, neon and haze, lit by an arch of light whose colours slowly flow. Each light is traced into its own buffer, so their colours flow without tracing again; denoised as it converges</span>. <span class="spp"></span><span class="hint"> Drag to turn it.</span></span><span class="cap-still">Path traced by this page’s own renderer<span class="cap-more">: brushed champagne metal, neon and haze, lit by an arch of light</span>.</span></figcaption>
   </figure>
   <div class="wrap hero-text">

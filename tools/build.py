@@ -974,11 +974,12 @@ def build_home():
     about = "\n".join(f"      <p>{t}</p>" for t in HOME_ABOUT)
     body = f"""<section class="hero hero-pt">
   <figure class="hero-media">
-    <canvas class="hero-live" aria-hidden="true"></canvas>
+    <!-- the still first, the canvas after it: the canvas sits on top, takes the drags, and fades in over the still -->
     <picture class="hero-still">
       <source media="(max-aspect-ratio: 1/1)" srcset="assets/img/home/studio-tall-720.webp?v={STILL_V} 720w" sizes="100vw" width="720" height="1440">
       <img src="assets/img/home/studio-1600.webp?v={STILL_V}" srcset="assets/img/home/studio-1000.webp?v={STILL_V} 1000w, assets/img/home/studio-1600.webp?v={STILL_V} 1600w" sizes="100vw" width="1600" height="900" alt="{E(HERO_ALT)}" fetchpriority="high">
     </picture>
+    <canvas class="hero-live" aria-hidden="true"></canvas>
     <figcaption><span class="cap-live">Path traced live in your browser<span class="cap-more">: brushed champagne metal, neon and haze, lit by an arch of light whose colours slowly flow. Each light is traced into its own buffer, so their colours flow without tracing again; denoised as it converges</span>. <span class="spp"></span><span class="hint"> Drag to turn it.</span></span><span class="cap-still">Path traced by this page’s own renderer<span class="cap-more">: brushed champagne metal, neon and haze, lit by an arch of light</span>.</span></figcaption>
   </figure>
   <div class="wrap hero-text">
