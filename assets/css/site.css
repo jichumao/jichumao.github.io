@@ -153,7 +153,7 @@ img.icon.brand { width: 18px; height: 18px; object-fit: contain; }   /* a brand'
 .hero-media { position: absolute; inset: 0; margin: 0; overflow: hidden; }
 .hero-live, .hero-still, .hero-still img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero-still[hidden] { display: none; }
-.hero-live { opacity: 0; touch-action: pan-y; cursor: grab; }   /* the renderer fades its first frames in itself */
+.hero-live { opacity: 0; transition: opacity .9s ease; touch-action: pan-y; cursor: grab; }   /* fades in over the still once it has a few samples */
 .hero-media.live .hero-live { opacity: 1; }
 .hero-media.dragging .hero-live { cursor: grabbing; }
 .cap-live { display: none; }

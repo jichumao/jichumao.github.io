@@ -40,6 +40,9 @@
     "#version 300 es",
     "precision highp float; precision highp int;",
     "uniform vec2 uRes; uniform int uFrame, uSeed; uniform sampler2D uPrev, uPrevGeo, uPrev1, uPrev2, uPrev3;",
+    // the loop counts come in as uniforms (110, 32, 9, 8, 4): with constant counts the D3D compiler behind Chrome and
+    // Edge on Windows unrolls these nested loops, and compiling took ~9 s on a fast CPU; this way it takes ~3 s
+    "uniform int uLetterSteps, uArchSteps, uLetterCount, uBounces, uTaps;",
     "uniform vec3 uEye, uFwd, uRight, uUp; uniform float uTanY, uAspect, uFocus, uLens; uniform vec2 uShift;",
     "uniform vec4 uL[9];              // each letter: x, z, cos and sin of its turn about the vertical",
     "uniform vec4 uA; uniform float uWZ;   // the arch of light behind the letters: centre x and z, radius, tube; the wall's z",
@@ -117,7 +120,7 @@
     "  float a = max(max(tn.x, tn.y), max(tn.z, EPS * 10.)), b = min(min(tx.x, tx.y), min(tx.z, tmax));",
     "  if (a >= b) return false;",
     "  t = a;",
-    "  for (int i = 0; i < 110; i++) {",
+    "  for (int i = 0; i < uLetterSteps; i++) {",
     "    float s = abs(glyph(g, o + d * t));                           // abs: rays inside the glass J march out the same way",
     "    if (s < 2e-4) return true;",
     "    t += max(s * .9, 3e-4); if (t > b) return false;",
@@ -127,7 +130,8 @@
     "vec3 letterNormal(int g, vec3 p) {                               // outward, in the world",
     "  vec4 L = uL[g]; vec3 q = toLocal(p - vec3(L.x, 0., L.y), L);",
     "  const vec2 k = vec2(1., -1.) * 4e-4;",
-    "  vec3 n = k.xyy * glyph(g, q + k.xyy) + k.yyx * glyph(g, q + k.yyx) + k.yxy * glyph(g, q + k.yxy) + k.xxx * glyph(g, q + k.xxx);",
+    "  vec3 n = vec3(0.);                                              // four taps in a loop: one copy of glyph() instead of four",
+    "  for (int j = 0; j < uTaps; j++) { vec3 e = j == 0 ? k.xyy : j == 1 ? k.yyx : j == 2 ? k.yxy : k.xxx; n += e * glyph(g, q + e); }",
     "  return normalize(toWorld(n, L));",
     "}",
     "vec2 sphereSpan(vec3 ro, vec3 rd, vec3 c, float r) {",
@@ -143,7 +147,7 @@
     "  float t0 = (uA.y - 2. * uA.w - ro.z) / rd.z, t1 = (uA.y + 2. * uA.w - ro.z) / rd.z;",
     "  float a = max(min(t0, t1), EPS), b = min(max(t0, t1), tmax); if (a >= b) return false;",
     "  float t = a;",
-    "  for (int i = 0; i < 32; i++) {",
+    "  for (int i = 0; i < uArchSteps; i++) {",
     "    vec3 p = ro + rd * t; float d = archSDF(p);",
     "    if (d < 2e-4) { s = t; return p.y > 0.; }",
     "    t += max(d, 2e-4); if (t > b) return false;",
@@ -165,7 +169,7 @@
     "  if (rect(ro, rd, RIM_C, RIM_U, RIM_V, t, s)) { t = s; m = RIM; }",
     "  if (rd.z < 0.) { s = (uWZ - ro.z) / rd.z; if (s > EPS && s < t) { t = s; m = WALL; } }",
     "  if (archHit(ro, rd, t, s)) { t = s; m = ARCH; }",
-    "  for (int g = 0; g < 9; g++) if (marchLetter(g, ro, rd, t, s)) { t = s; m = LETTER + g; }",
+    "  for (int g = 0; g < uLetterCount; g++) if (marchLetter(g, ro, rd, t, s)) { t = s; m = LETTER + g; }",
     "  return m;",
     "}",
     "bool visible(vec3 a, vec3 b) {          // nothing between two points (the glass J counts as opaque here)",
@@ -277,7 +281,7 @@
     "  vec3 T = vec3(1.); L0 = L1 = L2 = L3 = vec3(0.); vec4 gw;",
     "  int mode = 0;                 // how we got here: 0 camera or specular, 1 medium (light already sampled), 2 MIS",
     "  float lastPdf = 0.; bool split = false, fromFloor = false;",
-    "  for (int b = 0; b < 8; b++) {",
+    "  for (int b = 0; b < uBounces; b++) {",
     "    float t;",
     "    vec2 med = sphereSpan(ro, rd, MED_C, MED_R);",
     "    int m = trace(ro, rd, max(med.y, EPS), t);",
@@ -466,31 +470,59 @@
     "}"
   ].join("\n");
 
-  function shader(gl, type, src) {
-    var s = gl.createShader(type);
-    gl.shaderSource(s, src); gl.compileShader(s);
-    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-    return s;
-  }
-  function program(gl, fs) {
-    var p = gl.createProgram();
-    gl.attachShader(p, shader(gl, gl.VERTEX_SHADER, VS));
-    gl.attachShader(p, shader(gl, gl.FRAGMENT_SHADER, fs));
+  // Compiling happens in two halves. begin() hands the sources to the driver and returns at once; finish() asks for the
+  // result, which waits until compiling is done. Asked too early, that wait blocks the page: the path tracer takes
+  // seconds to compile the first time a browser sees it (later visits reuse the browser's shader cache).
+  function begin(gl, fs) {
+    var p = gl.createProgram(), v = gl.createShader(gl.VERTEX_SHADER), f = gl.createShader(gl.FRAGMENT_SHADER);
+    gl.shaderSource(v, VS); gl.compileShader(v); gl.shaderSource(f, fs); gl.compileShader(f);
+    gl.attachShader(p, v); gl.attachShader(p, f);
     gl.bindAttribLocation(p, 0, "p");
     gl.linkProgram(p);
-    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    return { p: p, v: v, f: f };
+  }
+  function finish(gl, pr) {
+    var p = pr.p;
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS))
+      throw new Error(gl.getShaderInfoLog(pr.f) || gl.getShaderInfoLog(pr.v) || gl.getProgramInfoLog(p));
     var u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
     for (var i = 0; i < n; i++) { var a = gl.getActiveUniform(p, i); u[a.name.replace(/\[0\]$/, "")] = gl.getUniformLocation(p, a.name); }
     return { p: p, u: u };
   }
-
-  function make(canvas, opt) {
-    opt = opt || {};
+  function context(canvas, opt) {
     var gl = canvas.getContext("webgl2", { antialias: false, depth: false, alpha: false, powerPreference: "high-performance", preserveDrawingBuffer: !!opt.preserve });
     if (!gl || !gl.getExtension("EXT_color_buffer_float")) return null;
     if (gl.getParameter(gl.MAX_DRAW_BUFFERS) < 5) return null;
+    return gl;
+  }
+  function sources() { return [TRACE, DENOISE, SHOW, COMBINE]; }
+
+  // make: compiles and waits (for offline stills). makeAsync: lets the driver compile in the background
+  // (KHR_parallel_shader_compile) while the page stays responsive, then calls done(renderer); done(null) where the
+  // browser can't compile in the background, so the page keeps its still picture rather than freezing for seconds.
+  function make(canvas, opt) {
+    opt = opt || {};
+    var gl = context(canvas, opt);
+    return gl ? build(gl, canvas, opt, sources().map(function (fs) { return begin(gl, fs); })) : null;
+  }
+  function makeAsync(canvas, opt, done) {
+    opt = opt || {};
+    var gl = context(canvas, opt), ext = gl && gl.getExtension("KHR_parallel_shader_compile");
+    if (!ext) return done(null);
+    var prs = sources().map(function (fs) { return begin(gl, fs); });
+    (function wait() {
+      for (var i = 0; i < prs.length; i++)
+        if (!gl.getProgramParameter(prs[i].p, ext.COMPLETION_STATUS_KHR)) return setTimeout(wait, 50);
+      done(build(gl, canvas, opt, prs));
+    })();
+  }
+
+  function build(gl, canvas, opt, prs) {
     var tr, dn, sh, cb;
-    try { tr = program(gl, TRACE); dn = program(gl, DENOISE); sh = program(gl, SHOW); cb = program(gl, COMBINE); } catch (e) { if (opt.log) opt.log(String(e)); return null; }
+    try { tr = finish(gl, prs[0]); dn = finish(gl, prs[1]); sh = finish(gl, prs[2]); cb = finish(gl, prs[3]); } catch (e) { if (opt.log) opt.log(String(e)); return null; }
+    gl.useProgram(tr.p);              // the loop counts (see the top of TRACE); uniforms keep their values
+    gl.uniform1i(tr.u.uLetterSteps, 110); gl.uniform1i(tr.u.uArchSteps, 32); gl.uniform1i(tr.u.uLetterCount, 9);
+    gl.uniform1i(tr.u.uBounces, 8); gl.uniform1i(tr.u.uTaps, 4);
     var buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
@@ -642,23 +674,17 @@
       get yaw() { return view.yaw; }
     };
   }
-  window.Studio = { make: make };
+  window.Studio = { make: make, makeAsync: makeAsync };
 
   /* ---- on the home page ---- */
   var media = document.querySelector(".hero-pt .hero-media"), canvas = media && media.querySelector(".hero-live");
   if (!canvas) return;
-  function still() {                                  // the picture rendered offline by this same code
-    var pic = media.querySelector(".hero-still");
-    if (!pic) return;
-    Array.prototype.forEach.call(pic.querySelectorAll("[data-srcset]"), function (el) {
-      el.srcset = el.getAttribute("data-srcset"); el.removeAttribute("data-srcset");
-    });
-    pic.hidden = false; media.classList.remove("live"); canvas.style.display = "none";
-  }
+  // The picture rendered offline by this same code is on the page from the start, under the canvas. The live render
+  // starts after the page has loaded, compiles in the background, traces unseen for its first samples, and only then
+  // fades in over the picture (SHOW_AT); where it can't run, the picture simply stays.
+  function still() { media.classList.remove("live"); canvas.style.display = "none"; }
   if (!window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return still();
-  var R = make(canvas);
-  if (!R) return still();
-  canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); onScreen = false; still(); });
+  var R = null, SHOW_AT = 24, SHOW_BY = 2500;          // fade in after 24 samples per pixel, or 2.5 s, whichever comes first
   // Resolution: as sharp as the GPU allows, up to the screen's own (at most ~4.5 million pixels): the pixel count is
   // set so a frame costs the GPU about 10 ms. That cost comes from timer queries where the browser has them, and
   // otherwise from a few frames timed while waiting for the GPU. Slow frame intervals alone are never the reason to
@@ -721,8 +747,9 @@
   }
   function frame(t) {
     if (!onScreen || document.hidden) { running = false; return; }
-    if (!startedAt) { startedAt = t; media.classList.add("live"); }
-    var fade = Math.min(1, (t - startedAt) / 500);
+    if (!startedAt) startedAt = t;
+    var fade = 1;
+    if (!media.classList.contains("live") && (R.frame >= SHOW_AT || t - startedAt > SHOW_BY)) media.classList.add("live");
     R.time = 1.3 + (t - startedAt) / 1000;               // the lights' colours keep flowing
     if (R.frame < DONE) {
       R.step(fade, Math.min(spf, DONE - R.frame));
@@ -754,21 +781,27 @@
     if (gaveUp || running || !onScreen || document.hidden) return;
     running = true; last = 0; times = []; requestAnimationFrame(frame);
   }
-  if (!R.timed) {                                    // timed at a small size first, so a slow GPU stalls the page briefly
-    budget = 1e5; fit();
-    try {
-      var ms0 = measure(0), probe = pixels();
-      if (MINPX * ms0 / probe > 45) return giveUp();
-      budget = Math.max(MINPX, probe * 10 / ms0); fit(); perMs = ms0 * pixels() / probe;
-    } catch (e) { budget = 6e5; fit(); }
-  } else fit();
-  window.addEventListener("resize", function () { fit(); go(); });
-  document.addEventListener("visibilitychange", go);
-  if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { onScreen = e[0].isIntersecting; go(); }).observe(media);
+  function start(r) {
+    if (!r) return still();                          // no WebGL2, or no compiling in the background: the picture stays
+    R = r;
+    canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); onScreen = false; still(); });
+    if (!R.timed) {                                  // timed at a small size first, so a slow GPU stalls the page briefly
+      budget = 1e5; fit();
+      try {
+        var ms0 = measure(1), probe = pixels();
+        if (MINPX * ms0 / probe > 45) return giveUp();
+        budget = Math.max(MINPX, probe * 10 / ms0); fit(); perMs = ms0 * pixels() / probe;
+      } catch (e) { budget = 6e5; fit(); }
+    } else fit();
+    window.addEventListener("resize", function () { fit(); go(); });
+    document.addEventListener("visibilitychange", go);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { onScreen = e[0].isIntersecting; go(); }).observe(media);
+    go();
+  }
 
   // dragging sideways turns the camera (vertical drags still scroll the page on touch screens)
   var down = null;
-  canvas.addEventListener("pointerdown", function (e) { down = { x: e.clientX, yaw: R.yaw }; canvas.setPointerCapture(e.pointerId); media.classList.add("dragging"); });
+  canvas.addEventListener("pointerdown", function (e) { if (!R) return; down = { x: e.clientX, yaw: R.yaw }; canvas.setPointerCapture(e.pointerId); media.classList.add("dragging"); });
   canvas.addEventListener("pointermove", function (e) {
     if (!down) return;
     var yaw = Math.max(-0.55, Math.min(0.55, down.yaw - (e.clientX - down.x) / 420));
@@ -776,5 +809,6 @@
   });
   function up() { down = null; media.classList.remove("dragging"); }
   canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
-  go();
+  function launch() { makeAsync(canvas, {}, start); }
+  if (document.readyState === "complete") launch(); else window.addEventListener("load", launch, { once: true });
 })();
