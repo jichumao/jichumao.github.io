@@ -9,7 +9,7 @@ OUT = sys.argv[1]
 MAN = json.load(open(sys.argv[2], encoding="utf-8"))
 SITE = "https://jichu.art"
 E = html.escape
-ASSET_V = "41"   # bump when site.css or the scripts change, so browsers do not reuse a cached copy
+ASSET_V = "42"   # bump when site.css or the scripts change, so browsers do not reuse a cached copy
 STILL_V = "e1"    # bump when the home stills or the home share picture are re-rendered (they are cached for 30 days)
 
 # Visitor statistics (GoatCounter: no cookies, so no consent banner). Empty = off.
@@ -975,11 +975,10 @@ def build_home():
     body = f"""<section class="hero hero-pt">
   <figure class="hero-media">
     <canvas class="hero-live" aria-hidden="true"></canvas>
-    <picture class="hero-still" hidden>
-      <source media="(max-aspect-ratio: 1/1)" data-srcset="assets/img/home/studio-tall-720.webp?v={STILL_V} 720w" sizes="100vw" width="720" height="1440">
-      <img data-srcset="assets/img/home/studio-1000.webp?v={STILL_V} 1000w, assets/img/home/studio-1600.webp?v={STILL_V} 1600w" sizes="100vw" width="1600" height="900" alt="{E(HERO_ALT)}">
+    <picture class="hero-still">
+      <source media="(max-aspect-ratio: 1/1)" srcset="assets/img/home/studio-tall-720.webp?v={STILL_V} 720w" sizes="100vw" width="720" height="1440">
+      <img src="assets/img/home/studio-1600.webp?v={STILL_V}" srcset="assets/img/home/studio-1000.webp?v={STILL_V} 1000w, assets/img/home/studio-1600.webp?v={STILL_V} 1600w" sizes="100vw" width="1600" height="900" alt="{E(HERO_ALT)}" fetchpriority="high">
     </picture>
-    <noscript><img class="hero-still" src="assets/img/home/studio-1600.webp?v={STILL_V}" width="1600" height="900" alt="{E(HERO_ALT)}"></noscript>
     <figcaption><span class="cap-live">Path traced live in your browser<span class="cap-more">: brushed champagne metal, neon and haze, lit by an arch of light whose colours slowly flow. Each light is traced into its own buffer, so their colours flow without tracing again; denoised as it converges</span>. <span class="spp"></span><span class="hint"> Drag to turn it.</span></span><span class="cap-still">Path traced by this page’s own renderer<span class="cap-more">: brushed champagne metal, neon and haze, lit by an arch of light</span>.</span></figcaption>
   </figure>
   <div class="wrap hero-text">
