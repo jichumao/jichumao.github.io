@@ -95,14 +95,23 @@
     "  if (a <= a1) return abs(length(q) - r);",
     "  return min(length(q - r * vec2(cos(a0), sin(a0))), length(q - r * vec2(cos(a1), sin(a1))));",
     "}",
+    // the letters' centre lines as a table of pieces, walked by one loop: a segment (a, b), or an arc (centre, radius,
+    // from angle a0 round to SA). One loop instead of a branch per letter keeps the compiled shader small: it is copied
+    // into every place a ray is traced, and its size is what Windows browsers spend seconds compiling
+    "const vec4 SX[18] = vec4[18](",
+    "  vec4(.19, 1., .19, .22), vec4(-.03, .22, .22, PI), vec4(-.25, .22, -.25, .36),          // J",
+    "  vec4(0., 0., 0., 1.),                                                                // I",
+    "  vec4(.06, .5, .46, .73),                                                             // C",
+    "  vec4(-.3, 1., -.3, .3), vec4(.3, 1., .3, .3), vec4(0., .3, .3, PI),                  // U",
+    "  vec4(-.38, 0., 0., 1.), vec4(.38, 0., 0., 1.), vec4(-.25, .34, .25, .34),            // A",
+    "  vec4(-.3, 0., -.3, 1.), vec4(-.3, 1., .02, 1.), vec4(.02, .75, .25, -1.5708), vec4(.02, .5, -.3, .5), vec4(-.04, .5, .32, 0.),   // R",
+    "  vec4(-.36, 1., .36, 1.), vec4(0., 1., 0., 0.));                                      // T",
+    "const float SA[18] = float[18](-1., 2. * PI, -1., -1., 5.55, -1., -1., 2. * PI, -1., -1., -1., -1., -1., 1.5708, -1., -1., -1., -1.);   // -1: a segment",
+    "const ivec2 SR[9] = ivec2[9](ivec2(0, 3), ivec2(3, 1), ivec2(4, 1), ivec2(0, 0), ivec2(5, 3), ivec2(0, 0), ivec2(8, 3), ivec2(11, 5), ivec2(16, 2));   // each letter: first piece, count (H and the dot are made in glyph)",
     "float strokes(int g, vec2 p) {                                   // distance to the centre lines of letter g",
-    "  if (g == 0) return min(min(seg(p, vec2(.19, 1.), vec2(.19, .22)), arc(p, vec2(-.03, .22), .22, PI, 2. * PI)), seg(p, vec2(-.25, .22), vec2(-.25, .36)));",
-    "  if (g == 1) return seg(p, vec2(0., 0.), vec2(0., 1.));",
-    "  if (g == 2) return arc(p, vec2(.06, .5), .46, .73, 5.55);",
-    "  if (g == 4) return min(min(seg(p, vec2(-.3, 1.), vec2(-.3, .3)), seg(p, vec2(.3, 1.), vec2(.3, .3))), arc(p, vec2(0., .3), .3, PI, 2. * PI));",
-    "  if (g == 6) return min(min(seg(p, vec2(-.38, 0.), vec2(0., 1.)), seg(p, vec2(.38, 0.), vec2(0., 1.))), seg(p, vec2(-.25, .34), vec2(.25, .34)));",
-    "  if (g == 7) return min(min(min(seg(p, vec2(-.3, 0.), vec2(-.3, 1.)), seg(p, vec2(-.3, 1.), vec2(.02, 1.))), min(arc(p, vec2(.02, .75), .25, -1.5708, 1.5708), seg(p, vec2(.02, .5), vec2(-.3, .5)))), seg(p, vec2(-.04, .5), vec2(.32, 0.)));",
-    "  return min(seg(p, vec2(-.36, 1.), vec2(.36, 1.)), seg(p, vec2(0., 1.), vec2(0., 0.)));",
+    "  float d = 1e9; ivec2 r = SR[g];",
+    "  for (int k = r.x; k < r.x + r.y; k++) { vec4 x = SX[k]; d = min(d, SA[k] < -.5 ? seg(p, x.xy, x.zw) : arc(p, x.xy, x.z, x.w, SA[k])); }",
+    "  return d;",
     "}",
     "float glyph(int g, vec3 p) {",
     "  p.y -= LIFT;",
@@ -508,11 +517,13 @@
     opt = opt || {};
     var gl = context(canvas, opt), ext = gl && gl.getExtension("KHR_parallel_shader_compile");
     if (!ext) return done(null);
-    var prs = sources().map(function (fs) { return begin(gl, fs); });
+    var prs = sources().map(function (fs) { return begin(gl, fs); }), t0 = performance.now();
     (function wait() {
       for (var i = 0; i < prs.length; i++)
         if (!gl.getProgramParameter(prs[i].p, ext.COMPLETION_STATUS_KHR)) return setTimeout(wait, 50);
-      done(build(gl, canvas, opt, prs));
+      // cold: compiling took long, so this browser had not cached the shader, and its first draw will compile once
+      // more (in the driver, holding up the browser's frames for a second or two). See warm() and the page code.
+      done(build(gl, canvas, opt, prs), performance.now() - t0 > 400);
     })();
   }
 
@@ -665,8 +676,14 @@
       gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, out); gl.readBuffer(gl.COLOR_ATTACHMENT0);
       return out;
     }
+    // the first draw, at a tiny size, then a call back once the GPU has done it (without waiting on it)
+    function warm(cb) {
+      size(8, 8); step(1);
+      var s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush();
+      (function wait() { if (gl.getSyncParameter(s, gl.SYNC_STATUS) === gl.SIGNALED) { gl.deleteSync(s); cb(); } else setTimeout(wait, 50); })();
+    }
     return {
-      size: size, step: step, present: present, retime: function () { gen++; gpu = []; }, gl: gl, read: read, sync: sync, gpuMs: gpuMs, timed: !!tq,
+      size: size, step: step, present: present, retime: function () { gen++; gpu = []; }, gl: gl, read: read, sync: sync, gpuMs: gpuMs, timed: !!tq, warm: warm,
       get time() { return time; }, set time(t) { time = t; },
       get frame() { return frame; },
       turn: function (yaw) { view.yaw = yaw; frame = 0; },
@@ -683,7 +700,7 @@
   // fades in over the picture (SHOW_AT); where it can't run, the picture simply stays.
   function still() { media.classList.remove("live"); canvas.style.display = "none"; }
   if (!window.matchMedia || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return still();
-  var R = null, SHOW_AT = 24, SHOW_BY = 2500;          // fade in after 24 samples per pixel, or 2.5 s, whichever comes first
+  var R = null, ready = false, SHOW_AT = 24, SHOW_BY = 2500;          // fade in after 24 samples per pixel, or 2.5 s, whichever comes first
   // Resolution: as sharp as the GPU allows, up to the screen's own (at most ~4.5 million pixels): the pixel count is
   // set so a frame costs the GPU about 10 ms. That cost comes from timer queries where the browser has them, and
   // otherwise from a few frames timed while waiting for the GPU. Slow frame intervals alone are never the reason to
@@ -777,13 +794,30 @@
   // (mixing and denoising cost roughly a third of a traced sample; kept to ~5% of the frame time)
   function idleEvery() { return Math.max(3, Math.min(30, Math.ceil(perMs * 0.3 / 0.8))); }
   function go() {
-    if (gaveUp || running || !onScreen || document.hidden) return;
+    if (!ready || gaveUp || running || !onScreen || document.hidden) return;
     running = true; last = 0; times = []; requestAnimationFrame(frame);
   }
-  function start(r) {
+  // On a browser's first visit the first draw compiles the shader once more, in the graphics driver, and the whole
+  // browser stops drawing frames meanwhile (a second or two). So that no one sees it, it waits for a quiet moment: the
+  // page loaded, nothing scrolled, clicked or typed for 1.5 s, the tab in view. Later visits skip the wait.
+  var lastInput = 0;
+  ["scroll", "wheel", "keydown", "pointerdown", "touchstart"].forEach(function (ev) {
+    window.addEventListener(ev, function () { lastInput = performance.now(); }, { passive: true, capture: true });
+  });
+  function quiet(cb) {
+    (function check() {
+      if (!document.hidden && onScreen && performance.now() - lastInput > 1500) cb(); else setTimeout(check, 250);
+    })();
+  }
+  function start(r, cold) {
     if (!r) return still();                          // no WebGL2, or no compiling in the background: the picture stays
     R = r;
     canvas.addEventListener("webglcontextlost", function (e) { e.preventDefault(); onScreen = false; still(); });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { onScreen = e[0].isIntersecting; go(); }).observe(media);
+    if (cold) quiet(function () { R.warm(run); }); else run();
+  }
+  function run() {
+    ready = true;
     if (!R.timed) {                                  // timed at a small size first, so a slow GPU stalls the page briefly
       budget = 1e5; fit();
       try {
@@ -794,7 +828,6 @@
     } else fit();
     window.addEventListener("resize", function () { fit(); go(); });
     document.addEventListener("visibilitychange", go);
-    if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { onScreen = e[0].isIntersecting; go(); }).observe(media);
     go();
   }
 
