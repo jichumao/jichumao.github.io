@@ -9,6 +9,8 @@ tools/photography.py (title, place, note) and add a line here.
 """
 
 ZH = {
+    "Kaikai": "开开",
+    "Studio portraits of Kaikai.": "棚拍人像 · 模特：开开",
     "Through the Flowers": "隔着花",
     "花越しに · A studio portrait series with Enen and a bouquet of tulips.": "花越しに · 模特：恩恩",
     "Portraits in the studio, a café, a park at dusk and on a rooftop at night.": "棚内的郁金香、咖啡馆、黄昏的公园与夜晚的天台。",
@@ -147,6 +149,13 @@ ZH = {
 
 # One description per photograph, in Chinese (alt text). Same numbers as ALT in tools/photography.py.
 ALT_ZH = {
+    410: "开开转身直视镜头，发梢向两侧扬起。",
+    411: "她垂下眼睛，手指从长发间穿过。",
+    412: "白背心和牛仔裤，双手自然地搭在身前。",
+    413: "她赤脚坐在地上，单手托着脸颊。",
+    414: "她回过头，抬手掩着笑。",
+    415: "她抬起一侧膝盖，手搭在肩上，目光落向画外。",
+    416: "开开侧身回望，头发自然垂在背后，手臂落在身侧。",
     401: "恩恩隔着浅色郁金香看向镜头，米色页边竖排着「花越しに」。",
     402: "恩恩提着黑色裙摆回身，一只手向外伸出花束。",
     403: "唇边的指尖轻触浅粉和奶油色的郁金香。",

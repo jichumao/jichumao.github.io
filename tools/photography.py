@@ -67,6 +67,8 @@ def comma():
 #   title_zh  optional. The series' own title in the Chinese edition, when it is not a translation of `title`
 #          (Jichu's titles for his city sets); otherwise the Chinese edition translates `title` through ZH.
 SERIES = [
+    dict(slug="kaikai", title="Kaikai", title_zh="开开", where="", when="December 2026",
+         note="Studio portraits of Kaikai.", rows=[[410, 411], [412, 414, 413], [415, 416]], cover=410, focus="50% 32%"),
     dict(slug="through-the-flowers", title="Through the Flowers", title_zh="隔着花", where="", when="December 2026",
          note="花越しに · A studio portrait series with Enen and a bouquet of tulips.",
          rows=[[401], [402, 403, 404], [405, 406], [407, 408, 409]], cover=401),
@@ -130,7 +132,7 @@ CHAPTERS = [
     dict(title="Journeys", note="The Jersey Shore in March, a Pennsylvania gorge in October, a tea estate in Zhejiang in December.",
          series=["off-season", "pennsylvania", "tea-hills"], per_row=3),
     dict(title="Portraits", note="Portraits in the studio, a café, a park at dusk and on a rooftop at night.",
-         series=["through-the-flowers", "rose", "evening-walk", "rooftop"], per_row=2),
+         series=["kaikai", "through-the-flowers", "rose", "evening-walk", "rooftop"], per_row=2),
     dict(title="Experiment", note="A subway car built in Unreal Engine, photographed off a monitor.",
          series=["subway"], per_row=1),
 ]
@@ -162,7 +164,7 @@ SUBJECTS = [
     dict(slug="street", title="Street",
          photos=[246, 247, 74, 368, 188, 194, 189, 214, 7]),
     dict(slug="portrait", title="Portrait",
-         photos=[401, 402, 403, 404, 405, 406, 407, 408, 409, 127, 136, 129, 132, 138, 142, 146, 43, 38, 46, 49, 18, 20, 25, 194, 189]),
+         photos=[410, 411, 412, 414, 413, 415, 416, 401, 402, 403, 404, 405, 406, 407, 408, 409, 127, 136, 129, 132, 138, 142, 146, 43, 38, 46, 49, 18, 20, 25, 194, 189]),
     dict(slug="black-and-white", title="Black and White",
          photos=[398, 399, 397, 391, 393, 396, 394, 392, 395, 400, 267]),
     dict(slug="details", title="Details",
@@ -174,6 +176,7 @@ SUBJECTS = [
 #   at     where it goes on the map: one or more (latitude, longitude). Empty for a series made inside a computer.
 #   place  what the timeline shows under the title when the series has no "where" of its own.
 TIMELINE = {
+    "kaikai": dict(date="2026-12-02", at=[], place="Photo studio"),
     "through-the-flowers": dict(date="2026-12-02", at=[], place="Photo studio"),
     "off-season":     dict(date="2025-03-09", at=[(39.36, -74.42), (38.93, -74.91)]),
     "subway":         dict(date="2025-04-15", at=[], place="Inside Unreal Engine"),
@@ -220,6 +223,13 @@ PLACE = {
 
 # One plain description per photograph (used as alt text).
 ALT = {
+    410: "Kaikai turns toward the camera, her hair swinging out behind her.",
+    411: "She lowers her gaze and draws her fingers through her hair.",
+    412: "A standing portrait in a white tank and jeans, hands loosely together.",
+    413: "Barefoot on the studio floor, she rests her cheek in one hand.",
+    414: "She turns over one shoulder, smiling behind her hand.",
+    415: "Seated with one knee drawn up, she touches her shoulder and looks away.",
+    416: "Kaikai looks back in profile, her hair resting down her back and her arm at her side.",
     401: "Enen looks through pale tulips. The title 花越しに runs down the cream margin.",
     402: "Enen turns, lifting the hem of her dark dress and holding the flowers at arm’s length.",
     403: "Her fingertips rest against pink and cream tulips beside her lips.",
