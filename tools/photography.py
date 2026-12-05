@@ -67,6 +67,9 @@ def comma():
 #   title_zh  optional. The series' own title in the Chinese edition, when it is not a translation of `title`
 #          (Jichu's titles for his city sets); otherwise the Chinese edition translates `title` through ZH.
 SERIES = [
+    dict(slug="through-the-flowers", title="Through the Flowers", title_zh="隔着花", where="", when="December 2026",
+         note="花越しに · A studio portrait series with Enen and a bouquet of tulips.",
+         rows=[[401], [402, 403, 404], [405, 406], [407, 408, 409]], cover=401),
     dict(slug="above-the-fog", title="Above the Fog", where="Ridge Trailhead, California", when="July 2025",
          note="An evening on a ridge trail while the marine layer filled the valleys below.",
          rows=[[4], [7, 3], [1, 12], [13, 16]], cover=12),
@@ -126,8 +129,8 @@ CHAPTERS = [
          series=["macau", "zhuhai", "guangzhou", "fourth-of-july"], per_row=2),
     dict(title="Journeys", note="The Jersey Shore in March, a Pennsylvania gorge in October, a tea estate in Zhejiang in December.",
          series=["off-season", "pennsylvania", "tea-hills"], per_row=3),
-    dict(title="Portraits", note="Three sessions: a café, a park at dusk, a rooftop at night.",
-         series=["rose", "evening-walk", "rooftop"], per_row=3),
+    dict(title="Portraits", note="Portraits in the studio, a café, a park at dusk and on a rooftop at night.",
+         series=["through-the-flowers", "rose", "evening-walk", "rooftop"], per_row=2),
     dict(title="Experiment", note="A subway car built in Unreal Engine, photographed off a monitor.",
          series=["subway"], per_row=1),
 ]
@@ -159,7 +162,7 @@ SUBJECTS = [
     dict(slug="street", title="Street",
          photos=[246, 247, 74, 368, 188, 194, 189, 214, 7]),
     dict(slug="portrait", title="Portrait",
-         photos=[127, 136, 129, 132, 138, 142, 146, 43, 38, 46, 49, 18, 20, 25, 194, 189]),
+         photos=[401, 402, 403, 404, 405, 406, 407, 408, 409, 127, 136, 129, 132, 138, 142, 146, 43, 38, 46, 49, 18, 20, 25, 194, 189]),
     dict(slug="black-and-white", title="Black and White",
          photos=[398, 399, 397, 391, 393, 396, 394, 392, 395, 400, 267]),
     dict(slug="details", title="Details",
@@ -171,6 +174,7 @@ SUBJECTS = [
 #   at     where it goes on the map: one or more (latitude, longitude). Empty for a series made inside a computer.
 #   place  what the timeline shows under the title when the series has no "where" of its own.
 TIMELINE = {
+    "through-the-flowers": dict(date="2026-12-02", at=[], place="Photo studio"),
     "off-season":     dict(date="2025-03-09", at=[(39.36, -74.42), (38.93, -74.91)]),
     "subway":         dict(date="2025-04-15", at=[], place="Inside Unreal Engine"),
     "evening-walk":   dict(date="2025-05-20", at=[(28.96, 118.86)]),
@@ -216,6 +220,15 @@ PLACE = {
 
 # One plain description per photograph (used as alt text).
 ALT = {
+    401: "Enen looks through pale tulips. The title 花越しに runs down the cream margin.",
+    402: "Enen turns, lifting the hem of her dark dress and holding the flowers at arm’s length.",
+    403: "Her fingertips rest against pink and cream tulips beside her lips.",
+    404: "She lowers her face into the bouquet against an orange backdrop.",
+    405: "A seated portrait in profile with one foot raised and flowers spread on the floor.",
+    406: "Enen glances at the camera over her collar, her hand against her dark dress.",
+    407: "In profile with a pale ribbon, Enen holds the tulips behind her back.",
+    408: "A single pale tulip rests against her cheek as she looks into the lens.",
+    409: "A hand holds one flower above tulips scattered beside the hem of a dress.",
     # Above the Fog
     4: "Golden grass on a ridge above forested hills, with a sea of fog reaching the horizon.",
     3: "A dirt trail curving up a grassy ridge toward the low sun.",
