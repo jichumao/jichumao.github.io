@@ -13,7 +13,7 @@ ZH = {
     "Studio portraits of Kaikai.": "棚拍人像 · 模特：开开",
     "Through the Flowers": "隔着花",
     "花越しに · A studio portrait series with Enen and a bouquet of tulips.": "花越しに · 模特：恩恩",
-    "Portraits in the studio, a café, a park at dusk and on a rooftop at night.": "棚内的郁金香、咖啡馆、黄昏的公园与夜晚的天台。",
+    "Portraits in the studio, in a café and on a rooftop at night.": "棚内的郁金香、咖啡馆与夜晚的天台。",
     "Photo studio": "摄影棚",
     # page furniture
     "Skip to content": "跳到正文",
@@ -63,7 +63,6 @@ ZH = {
     "Rose": "玫瑰",
     "Fourth of July": "独立日",
     "Guangzhou": "广州",
-    "Evening Walk": "傍晚散步",
     "Pacific": "太平洋",
     "Dry Hills": "干草山丘",
     "Subway": "地铁",
@@ -94,7 +93,6 @@ ZH = {
     "A portrait session in a café.": "在一家咖啡馆里拍的一组人像。",
     "From dusk to the fireworks, seen from the middle of the bay.": "从黄昏到烟花，在海湾中央看到的一晚。",
     "Museum halls by day, the Pearl River after dark.": "白天的博物馆展厅，入夜后的珠江。",
-    "Portraits in a park at dusk.": "黄昏时在公园里拍的人像。",
     "The western edge of the city on a clear afternoon.": "一个晴朗的下午，城市的最西边。",
     "Sunset from the grazing land above the valley.": "在山谷上方的牧场看日落。",
     "A subway car I built in Unreal Engine, photographed off a 4K monitor with a Canon 5D Mark IV, a 50 mm lens and a polarising filter, then finished to take the digital edge off.":
@@ -248,11 +246,6 @@ ALT_ZH = {
     18: "夜里一个戴 LED 眼镜的男人站在天台的楼梯上，在霓虹闪烁的高楼前显得很小。",
     20: "他靠着楼梯扶手，手握两根光棒，眼镜发着光。",
     25: "他站着，把两根光棒交叉在胸前，被映成红色。",
-    # 傍晚散步
-    43: "一位戴灰色鸭舌帽、穿无袖上衣的女子站在草坪上看向镜头，树后有一座塔。",
-    38: "侧脸近景：帽檐遮住了她的眼睛。",
-    46: "她侧身坐在木长椅上，一只手臂搭在膝盖上。",
-    49: "黄昏时她站在小路上，手握包带，看向镜头。",
     # 珠海
     223: "从洒满阳光的沙滩望去，栈桥尽头一座白色的小灯塔。",
     225: "深蓝天空下，海中礁石上一尊高举珍珠的女子雕像。",
