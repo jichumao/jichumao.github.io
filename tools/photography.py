@@ -67,6 +67,9 @@ def comma():
 #   title_zh  optional. The series' own title in the Chinese edition, when it is not a translation of `title`
 #          (Jichu's titles for his city sets); otherwise the Chinese edition translates `title` through ZH.
 SERIES = [
+    dict(slug="fragments-of-winter", title="Fragments of Winter", where="Stanford, California", when="December 2026",
+         note="Low sun along the colonnade. Two small flowers mark a page.",
+         rows=[[417, 418], [419, 420, 421], [422, 423], [424, 425]], cover=417, focus="50% 35%"),
     dict(slug="kaikai", title="Kaikai", title_zh="开开", where="", when="December 2026",
          note="Studio portraits of Kaikai.", rows=[[410, 411], [412, 414, 413], [415, 416]], cover=410, focus="50% 32%"),
     dict(slug="through-the-flowers", title="Through the Flowers", title_zh="隔着花", where="", when="December 2026",
@@ -128,8 +131,8 @@ CHAPTERS = [
          series=["macau", "zhuhai", "guangzhou", "fourth-of-july"], per_row=2),
     dict(title="Journeys", note="The Jersey Shore in March, a Pennsylvania gorge in October, a tea estate in Zhejiang in December.",
          series=["off-season", "pennsylvania", "tea-hills"], per_row=3),
-    dict(title="Portraits", note="Portraits in the studio, in a café and on a rooftop at night.",
-         series=["kaikai", "through-the-flowers", "rose", "rooftop"], per_row=2),
+    dict(title="Portraits", note="Winter light at Stanford, tulips in the studio, a café and a rooftop at night.",
+         series=["fragments-of-winter", "kaikai", "through-the-flowers", "rose", "rooftop"], per_row=3),
     dict(title="Experiment", note="A subway car built in Unreal Engine, photographed off a monitor.",
          series=["subway"], per_row=1),
 ]
@@ -139,6 +142,7 @@ CHAPTERS = [
 # alternating warm and cool, day and night. The upright partner comes from the same series.
 SLIDES = [
     (12, 1, "above-the-fog"),
+    (424, 417, "fragments-of-winter"),
     (240, 238, "zhuhai"),
     (288, 284, "off-season"),
     (221, 308, "guangzhou"),
@@ -161,11 +165,11 @@ SUBJECTS = [
     dict(slug="street", title="Street",
          photos=[246, 247, 74, 368, 188, 194, 189, 214, 7]),
     dict(slug="portrait", title="Portrait",
-         photos=[410, 411, 412, 414, 413, 415, 416, 401, 402, 403, 404, 405, 406, 407, 408, 409, 127, 136, 129, 132, 138, 142, 146, 18, 20, 25, 194, 189]),
+         photos=[417, 418, 419, 420, 421, 423, 424, 425, 410, 411, 412, 414, 413, 415, 416, 401, 402, 403, 404, 405, 406, 407, 408, 409, 127, 136, 129, 132, 138, 142, 146, 18, 20, 25, 194, 189]),
     dict(slug="black-and-white", title="Black and White",
          photos=[398, 399, 397, 391, 393, 396, 394, 392, 395, 400, 267]),
     dict(slug="details", title="Details",
-         photos=[1, 54, 61, 215, 255, 395, 181, 182, 174, 193]),
+         photos=[1, 54, 61, 215, 255, 395, 181, 182, 174, 193, 422]),
 ]
 
 # The timeline page (timeline/): when and where each series was made.
@@ -173,6 +177,7 @@ SUBJECTS = [
 #   at     where it goes on the map: one or more (latitude, longitude). Empty for a series made inside a computer.
 #   place  what the timeline shows under the title when the series has no "where" of its own.
 TIMELINE = {
+    "fragments-of-winter": dict(date="2026-12-05", at=[(37.43, -122.17)]),
     "kaikai": dict(date="2026-12-02", at=[], place="Photo studio"),
     "through-the-flowers": dict(date="2026-12-02", at=[], place="Photo studio"),
     "off-season":     dict(date="2025-03-09", at=[(39.36, -74.42), (38.93, -74.91)]),
@@ -219,6 +224,15 @@ PLACE = {
 
 # One plain description per photograph (used as alt text).
 ALT = {
+    417: "A stripe of winter sunlight crosses her cheek as she leans against a stone column.",
+    418: "In a black dress and a checked scarf, she steps into the light beneath the arches.",
+    419: "She looks back down the arcade, the sun catching the ends of her hair.",
+    420: "She looks up past the camera, a red-roofed tower rising behind her against a pale blue sky.",
+    421: "Sitting on a curved stone bench with an open book, she tucks her hair behind her ear.",
+    422: "Two sprigs of orange flowers lie between the pages of a book held open by her fingers.",
+    423: "Eyes closed, she holds a red flower between her lips.",
+    424: "She looks past the camera, her olive sweater surrounded by red blossoms.",
+    425: "She rests her chin on her sleeve and smiles in the last light.",
     410: "Kaikai turns toward the camera, her hair swinging out behind her.",
     411: "She lowers her gaze and draws her fingers through her hair.",
     412: "A standing portrait in a white tank and jeans, hands loosely together.",
@@ -588,7 +602,7 @@ def build_home(v):
 {chr(10).join(slides)}
   </div>
   <div class="hero-text"><h1>{T("Photographs")}</h1><p>{T("Jichu Mao, 2025 to 2026")}</p></div>
-  <div class="hero-ctl">
+  <div class="hero-ctl" style="display:grid;grid-template-columns:auto repeat({len(SLIDES)},minmax(0,40px));max-width:calc(100% - 2 * var(--edge))">
     <button class="hero-pause" type="button" aria-label="{T("Pause slideshow")}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
     {"".join(dots)}
   </div>

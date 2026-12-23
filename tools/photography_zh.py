@@ -9,11 +9,14 @@ tools/photography.py (title, place, note) and add a line here.
 """
 
 ZH = {
+    "Fragments of Winter": "冬日片刻",
+    "Stanford, California": "加州斯坦福",
+    "Low sun along the colonnade. Two small flowers mark a page.": "廊下斜阳，书页间两枝花。",
     "Kaikai": "开开",
     "Studio portraits of Kaikai.": "棚拍人像 · 模特：开开",
     "Through the Flowers": "隔着花",
     "花越しに · A studio portrait series with Enen and a bouquet of tulips.": "花越しに · 模特：恩恩",
-    "Portraits in the studio, in a café and on a rooftop at night.": "棚内的郁金香、咖啡馆与夜晚的天台。",
+    "Winter light at Stanford, tulips in the studio, a café and a rooftop at night.": "冬日长廊、棚里的郁金香、咖啡馆与天台夜色。",
     "Photo studio": "摄影棚",
     # page furniture
     "Skip to content": "跳到正文",
@@ -147,6 +150,15 @@ ZH = {
 
 # One description per photograph, in Chinese (alt text). Same numbers as ALT in tools/photography.py.
 ALT_ZH = {
+    417: "她倚着石柱垂下目光，斜阳掠过脸颊。",
+    418: "她穿黑裙、围格纹围巾，从拱廊的阴影里走进阳光。",
+    419: "她在长廊里回头，发梢透着金光。",
+    420: "她裹着驼色大衣抬起头，背后是蓝天和一座红顶高塔。",
+    421: "她坐在弧形石凳上，一手捧着翻开的书，一手把头发拢到耳后。",
+    422: "手指按住书页，两枝橙色小花夹在书里。",
+    423: "她闭上眼睛，唇间衔着一朵红花。",
+    424: "她穿着橄榄绿毛衣，站在一片红花里望向画外。",
+    425: "她把下巴搁在袖口上，迎着夕阳笑起来。",
     410: "开开转身直视镜头，发梢向两侧扬起。",
     411: "她垂下眼睛，手指从长发间穿过。",
     412: "白背心和牛仔裤，双手自然地搭在身前。",
