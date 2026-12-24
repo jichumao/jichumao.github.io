@@ -30,11 +30,11 @@ tools/resume.py               prints resume/index.html to the PDF
 tools/og.py                   writes the pictures shown when a page is shared (og.jpg)
 tools/manifest.json           image and clip dimensions the generator reads
 
-photography/index.html        photography: opening slideshow, subject links, one tile per series, about
+photography/index.html        photography: opening gallery, subject links, one tile per series, about
 photography/<series>/         one page per series
 photography/<subject>/        one page per subject (landscape, coast, night ...), plus all/ with every photograph
 photography/zh/               the same pages in Chinese (same photographs, stylesheet and scripts)
-photography/assets/           photo.css (all styles), viewer.js (full-screen viewer), hero.js (opening slideshow), timeline.js (the timeline and its globe); written by hand
+photography/assets/           photo.css (all styles), viewer.js (full-screen viewer), hero.js (opening gallery), timeline.js (the timeline and its globe); written by hand
 photography/img/              NNN-2400.webp, NNN-1400.webp, NNN-700.webp for each photograph (long side in pixels)
 tools/photography.py          generator for the photography pages: series, order, rows, captions, timeline
 tools/footprint.py, footprint.json   which dots of the timeline's globe are land (made once from Natural Earth)
@@ -170,8 +170,8 @@ A project made of photographs that are already in the photography section (Virtu
 **Everything editable is in `tools/photography.py`:**
 
 - `SERIES`: one entry per series. `rows` is the sequence, for example `[[58], [57, 54], [61]]` is one frame, then a pair, then one frame. `cover` is the photograph on the index tile. `focus` (optional) says which part of the cover to keep where it has to be cropped (the share image); the "More series" covers at the foot of a series page are shown whole, at their own aspect ratio, since many photographs are composed as squares. On an upright phone, All and the subject pages are a three-column grid of square crops to browse (the viewer shows each photograph whole), and their `sizes` attributes say so, so phones fetch the small files there.
-- `CHAPTERS`: the index page. Each chapter has a title, one sentence, the series in it and how many covers sit in a row on a wide screen (`per_row`: 2, 3 or 4; a row of four becomes two rows of two below 1000 px). Covers are never cropped there: the covers of a row share one height and divide the width in proportion, as on a series page, so a portrait or square cover is shown as it was shot. Every series belongs to exactly one chapter, and the order here is the order of the whole section.
-- `SLIDES`: the opening slideshow. Each entry is a photograph for wide screens, one for upright phones, and the series it links to. They are the strongest pictures of the whole section, judged at the slideshow's own full-screen crop, one per series.
+- `CHAPTERS` sets the chapter and series order for the home page, subject pages and related series. On wide screens, `per_row` covers share a height and keep their original proportions. The five portrait series form a single row on desktop and a wide photograph over two pairs on small screens. The optional `compact` photo is the wide cover.
+- `SLIDES` contains one spread per chapter. Each pair holds a wide and a narrow photograph from the same series. The opening portraits link to three separate series and snap individually on phones. The gallery stays on the chosen spread. Use the chapter names, arrows, keyboard or swipe to navigate. `INDEX_COVERS` selects different photographs for the series list below.
 - `SUBJECTS`: the subject pages. A photograph can sit under several subjects and must sit under at least one; the rows on these pages are packed automatically.
 - `TIMELINE`: the timeline page (`photography/timeline/`, 足迹 in Chinese), which lists the series newest first: for each series the day it was made (orders the page; only the month is shown), where it was made (latitude, longitude; none for Subway) and, if the series has no "where", what to show instead. `MAP_LABELS` are the names written on the globe beside it. On wide screens the globe stays beside the list and `photography/assets/timeline.js` turns it to the series in the middle of the screen, lighting the places passed so far and drawing an arc from each to the next; on narrow screens it sits above the list and turns slowly. Its dots are an even spread of points over the sphere; which of them are land is in `tools/footprint.json`, made once by `tools/footprint.py` from Natural Earth's public-domain outline (instructions at the top of that file). The page's sharing picture is drawn from the same data by `tools/og.py`.
 - `PLACE`: where a single photograph was taken, when that is more exact than its series' `where`. Shown in the viewer's caption.

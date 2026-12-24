@@ -27,7 +27,7 @@ ZH = {
     "Studio portraits of Kaikai.": "棚拍人像 · 模特：开开",
     "Through the Flowers": "隔着花",
     "花越しに · A studio portrait series with Enen and a bouquet of tulips.": "花越しに · 模特：恩恩",
-    "Winter light at Stanford, tulips in the studio, a café and a rooftop at night.": "冬日长廊、棚里的郁金香、咖啡馆与天台夜色。",
+    "From the arcades at Stanford to a rooftop in Chongqing.": "从斯坦福的长廊到重庆的天台。",
     "Photo studio": "摄影棚",
     # page furniture
     "Skip to content": "跳到正文",
@@ -39,7 +39,10 @@ ZH = {
     "Photographs": "摄影",
     "Jichu Mao, 2025 to 2026": "Jichu Mao，2025–2026",
     "Selected photographs": "精选照片",
-    "Pause slideshow": "暂停轮播",
+    "Photography": "摄影",
+    "All portraits": "全部人像",
+    "Previous selection": "上一组精选",
+    "Next selection": "下一组精选",
     "By subject": "按题材",
     "All": "全部",
     "All photographs": "全部照片",
@@ -152,8 +155,8 @@ ZH = {
 
     # the About text on the index page
     "I’m Jichu Mao. I work on real-time rendering and GPU performance, and I photograph on the side: "
-    "landscapes, cities after dark, and now and then a portrait.":
-        "我是 Jichu Mao，做实时渲染和 GPU 性能方面的工作，业余拍照：风光、入夜后的城市，偶尔也拍人像。",
+    "portraits, landscapes and cities after dark.":
+        "我是 Jichu Mao，做实时渲染和 GPU 性能方面的工作，业余时间拍人像、风光和入夜后的城市。",
     "These pictures were made in 2025 and 2026 in California, on the East Coast of the United States, "
     "in China and in Singapore, on a Sony α7C II and a Canon EOS 5D Mark IV.":
         "这些照片拍摄于 2025 至 2026 年，地点在加州、美国东海岸、中国和新加坡，使用索尼 α7C II 和佳能 EOS 5D Mark IV。",

@@ -48,12 +48,22 @@ for proj in sorted(os.listdir(img)):
         card(cover, os.path.join(img, proj, "og.jpg")); n += 1
 card(os.path.join(img, "home", "studio-1600.webp"), os.path.join(img, "home", "og.jpg"), 0.52, 0.2); n += 1
 og = os.path.join(ROOT, "photography", "og")
-card(photo(G.SLIDES[0][0]), os.path.join(og, "index.jpg")); card(photo(G.SLIDES[0][0]), os.path.join(og, "all.jpg")); n += 2
+opening = G.SLIDES[0][0][0]
+for name, first in (("index", opening), ("all", G.ORDER[0])):
+    card(photo(first), os.path.join(og, name + ".jpg"), *focus(G.SERIES_OF[first]))
+    n += 1
 for s in G.SERIES:
     card(photo(s["cover"]), os.path.join(og, s["slug"] + ".jpg"), *focus(s)); n += 1
+# Keep the subject covers independent of changes to the order of the chapters.
+subject_covers = {"landscape": 4, "coast": 94, "night": 80, "architecture": 64,
+                  "street": 7, "portrait": 417, "black-and-white": 267, "details": 1}
 for g in G.SUBJECTS:
-    first = sorted(g["photos"], key=G.ORDER.index)[0]
-    card(photo(first), os.path.join(og, g["slug"] + ".jpg"), 0.5, 0.5 if G.ar(first) > 1 else 0.38); n += 1
+    first = subject_covers.get(g["slug"], g["photos"][0])
+    assert first in g["photos"]
+    s = G.SERIES_OF[first]
+    pos = focus(s) if first == s["cover"] else (0.5, 0.5 if G.ar(first) > 1 else 0.38)
+    card(photo(first), os.path.join(og, g["slug"] + ".jpg"), *pos)
+    n += 1
 
 
 def footprint(dst):

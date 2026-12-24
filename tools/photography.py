@@ -73,7 +73,7 @@ SERIES = [
          rows=[[426, 427], [428, 429], [436], [430, 431, 437], [432, 433], [438], [434], [435]], cover=426, focus="50% 50%"),
     dict(slug="fragments-of-winter", title="Fragments of Winter", where="Stanford, California", when="December 2026",
          note="Low sun along the colonnade. Two small flowers mark a page.",
-         rows=[[417, 418], [439, 419], [420, 440, 421], [422, 423], [424], [441, 425]], cover=417, focus="50% 35%"),
+         rows=[[417, 418], [439, 419], [420, 440, 421], [422, 423], [424], [441, 425]], cover=417, compact=424, focus="50% 35%"),
     dict(slug="kaikai", title="Kaikai", title_zh="开开", where="", when="December 2026",
          note="Studio portraits of Kaikai.", rows=[[410, 411], [412, 414, 413], [415, 416]], cover=410, focus="50% 32%"),
     dict(slug="through-the-flowers", title="Through the Flowers", title_zh="隔着花", where="", when="December 2026",
@@ -129,33 +129,35 @@ SERIES = [
 #   per_row  covers in a row on a wide screen. Covers are shown whole, in their own proportions: the covers of a row
 #            share one height and divide the width between them, as the photographs on a series page do.
 CHAPTERS = [
+    dict(title="Portraits", note="From the arcades at Stanford to a rooftop in Chongqing.",
+         series=["fragments-of-winter", "kaikai", "rose", "through-the-flowers", "rooftop"], per_row=5),
+    dict(title="Journeys", note="Shophouses in Singapore, the Jersey Shore, a gorge in Pennsylvania and the tea hills of Zhejiang.",
+         series=["singapore", "off-season", "pennsylvania", "tea-hills"], per_row=2),
     dict(title="Landscape", note="California at the end of the day: fog over the ridges, salt ponds, dry hills and the Pacific.",
          series=["above-the-fog", "salt", "dry-hills", "pacific"], per_row=2),
     dict(title="Cities after dark", note="Macau, Zhuhai and Guangzhou in January, and San Francisco on the Fourth of July.",
          series=["macau", "zhuhai", "guangzhou", "fourth-of-july"], per_row=2),
-    dict(title="Journeys", note="Shophouses in Singapore, the Jersey Shore, a gorge in Pennsylvania and the tea hills of Zhejiang.",
-         series=["singapore", "off-season", "pennsylvania", "tea-hills"], per_row=4),
-    dict(title="Portraits", note="Winter light at Stanford, tulips in the studio, a café and a rooftop at night.",
-         series=["fragments-of-winter", "kaikai", "through-the-flowers", "rose", "rooftop"], per_row=3),
     dict(title="Experiment", note="A subway car built in Unreal Engine, photographed off a monitor.",
          series=["subway"], per_row=1),
 ]
 
-# Opening slideshow of the index page: (photograph for wide screens, photograph for upright phones, series it links to).
-# The strongest pictures of the whole section, chosen at the slideshow's own full-screen crop; one per series,
-# alternating warm and cool, day and night. The upright partner comes from the same series.
+# A spread belongs to one chapter. Each pair selects the same series for wide and narrow
+# screens. Separate frames in one spread are independent links, also when swiped on a phone.
 SLIDES = [
-    (12, 1, "above-the-fog"),
-    (424, 417, "fragments-of-winter"),
-    (434, 426, "singapore"),
-    (240, 238, "zhuhai"),
-    (288, 284, "off-season"),
-    (221, 308, "guangzhou"),
-    (58, 57, "salt"),
-    (187, 194, "pennsylvania"),
-    (120, 120, "fourth-of-july"),
-    (79, 77, "dry-hills"),
+    [(417, 417), (410, 410), (132, 132)],
+    [(434, 426)],
+    [(12, 1)],
+    [(221, 308)],
+    [(391, 391)],
 ]
+
+# Use another photograph in the index when the cover has already appeared above.
+INDEX_COVERS = {"fragments-of-winter": 419, "kaikai": 411, "rose": 127}
+
+
+def index_cover(s):
+    return INDEX_COVERS.get(s["slug"], s["cover"])
+
 
 # Subject pages. A photograph can be listed under more than one subject; every photograph needs at least one.
 SUBJECTS = [
@@ -396,7 +398,7 @@ ALT = {
 
 ABOUT = [
     "I’m Jichu Mao. I work on real-time rendering and GPU performance, and I photograph on the side: "
-    "landscapes, cities after dark, and now and then a portrait.",
+    "portraits, landscapes and cities after dark.",
     "These pictures were made in 2025 and 2026 in California, on the East Coast of the United States, "
     "in China and in Singapore, on a Sony α7C II and a Canon EOS 5D Mark IV.",
 ]
@@ -514,17 +516,26 @@ def ST(s):
     return s["title_zh"] if LANG == "zh" and s.get("title_zh") else T(s["title"])
 
 
-def card(s, home, img, total, pair=None):
+def card(s, home, img, total, pair=None, *, portraits=False):
     """A series on the index page: its cover, whole and in its own proportions, with the title and facts under it.
     `total` is the sum of the proportions of the covers in its row, which share one height; `pair`, for a row of
     four, the sum for the two it is paired with on a narrower screen."""
-    n = s["cover"]
+    n = index_cover(s)
+    assert n in ids(s)
     meta = meta_line(s)
     share = lambda t: max(12, round(100 * ar(n) / t))
     narrow = f"(max-width: 1000px) {share(pair)}vw" if pair else "(max-width: 760px) and (orientation: portrait) 100vw"
+    if portraits:
+        narrow = "(max-width: 950px) 50vw"
     sizes = f"{narrow}, {share(total)}vw"
+    image = img_tag(n, img, sizes, alt="")
+    if "compact" in s:
+        m = s["compact"]
+        assert m in ids(s)
+        image = (f'<picture><source media="(max-width: 950px)" srcset="{srcset(m, img)}" sizes="100vw">'
+                 f'{image}</picture>')
     return (f'<a class="card" href="{home}{s["slug"]}/" style="--ar:{ar(n):.4f}">'
-            f'<span class="card-img" style="--c:{ph(n)["color"]}">{img_tag(n, img, sizes, alt="")}</span>'
+            f'<span class="card-img" style="--c:{ph(n)["color"]}">{image}</span>'
             f'<span class="card-title">{E(ST(s))}</span>'
             f'<span class="card-meta">{E(meta)}</span><span class="card-count">{count(len(ids(s)))}</span></a>')
 
@@ -552,7 +563,8 @@ def page(*, title, desc, rel, body, og, v, series="", scripts=(), current=""):
               else f'<a class="lang" href="{other}" lang="zh-Hans" hreflang="zh-Hans" aria-label="中文版">中文</a>')
     data = f' data-series="{E(series)}"' if series else ""
     js = "".join(f'\n<script src="{root}assets/{s}?v={v}" defer></script>' for s in scripts)
-    over = "" if rel else " over"
+    over = "" if rel else " portfolio"
+    edition = "" if rel else f'<span class="edition">{T("Photography")}</span>'
     return f"""<!doctype html>
 <html lang="{"zh-Hans" if zh else "en"}">
 <head>
@@ -582,7 +594,7 @@ def page(*, title, desc, rel, body, og, v, series="", scripts=(), current=""):
 <body{data}>
 <a class="skip" href="#main">{T("Skip to content")}</a>
 <header class="top{over}">
-  <a class="name" href="{home or "./"}">Jichu Mao</a>
+  <a class="name" href="{home or "./"}">Jichu Mao{edition}</a>
   <nav aria-label="Main">
     <a href="{home}#series">{T("Series")}</a>
     <a href="{home}timeline/"{' aria-current="page"' if current == "timeline" else ""}>{T("Timeline")}</a>
@@ -604,52 +616,69 @@ def page(*, title, desc, rel, body, og, v, series="", scripts=(), current=""):
 """
 
 
-def build_home(v):
-    img = base("") + "img/"
-    site = base("") + "../"
-    slides, dots = [], []
-    for i, (wide, tall, slug) in enumerate(SLIDES):
-        s = BY_SLUG[slug]
-        w, t = ph(wide), ph(tall)
-        first = i == 0
-        a = "srcset" if first else "data-srcset"
-        src = f'src="{url(wide, img, 1400)}" ' if first else ""
-        hidden = "" if first else ' aria-hidden="true" tabindex="-1"'
-        slides.append(f"""    <a class="slide{" on" if first else ""}" href="{slug}/"{hidden}>
-      <picture>
-        <source media="(max-aspect-ratio: 4/5)" {a}="{srcset(tall, img)}" sizes="118vw" width="{t["w"]}" height="{t["h"]}">
-        <img {src}{a}="{srcset(wide, img)}" sizes="100vw" width="{w["w"]}" height="{w["h"]}" alt="{E(alt_text(wide))}"{' fetchpriority="high"' if first else ""}>
-      </picture>
-      <span class="slide-cap"><b>{E(ST(s))}</b><span>{E(meta_line(s))}<br>{count(len(ids(s)))}</span></span>
-    </a>""")
-        dots.append(f'<button class="dot" type="button" aria-label="{E(("Show " + s["title"]) if LANG == "en" else ("显示" + ST(s)))}"{" aria-current=" + chr(34) + "true" + chr(34) if first else ""}></button>')
-    hero = f"""<section class="hero" aria-roledescription="carousel" aria-label="{T("Selected photographs")}">
-  <div class="slides">
-{chr(10).join(slides)}
+def opening(img):
+    frames, tabs = [], []
+    assert len(SLIDES) == len(CHAPTERS)
+    for i, (chapter, spread) in enumerate(zip(CHAPTERS, SLIDES)):
+        label = E(T(chapter["title"]))
+        group = []
+        for wide, tall in spread:
+            s = SERIES_OF[wide]
+            assert SERIES_OF[tall] is s and s["slug"] in chapter["series"]
+            w, t = ph(wide), ph(tall)
+            source = ""
+            if wide != tall:
+                source = (f'<source media="(max-aspect-ratio: 1/1)" srcset="{srcset(tall, img)}" '
+                          f'sizes="100vw" width="{t["w"]}" height="{t["h"]}">')
+            # Keep enough source pixels when a frame fills the viewport vertically.
+            sizes = ("max(100vw, 140svh)" if wide == tall and len(spread) == 1 else "100vw"
+                     if len(spread) == 1 else "(max-aspect-ratio: 1/1) max(100vw, 60svh), max(41vw, 68svh)")
+            picture = img_tag(wide, img, sizes, eager=i == 0, alt="")
+            group.append(f"""      <a class="slide" href="{s['slug']}/" style="--ar:{ar(wide):.4f};--c:{w['color']}">
+        <picture>{source}{picture}</picture>
+        <span class="slide-cap">{E(ST(s))}<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 20 20 4M4 4h16v16"/></svg></span>
+      </a>""")
+        frames.append(f'    <div class="spread" data-label="{label}">\n' + "\n".join(group) + "\n    </div>")
+        active = ' aria-current="true"' if i == 0 else ""
+        tabs.append(f'<button type="button" class="chapter-tab"{active}>{label}</button>')
+    arrow = '<svg aria-hidden="true" viewBox="0 0 36 20"><path d="M1 10h33m-9-9 9 9-9 9"/></svg>'
+    return f"""<section class="hero" aria-label="{T('Selected photographs')}">
+  <h1 class="hide">{T("Photographs")}</h1>
+  <div class="slides" id="highlights">
+{chr(10).join(frames)}
   </div>
-  <div class="hero-text"><h1>{T("Photographs")}</h1><p>{T("Jichu Mao, 2025 to 2026")}</p></div>
-  <div class="hero-ctl" style="display:grid;grid-template-columns:auto repeat({len(SLIDES)},minmax(0,40px));max-width:calc(100% - 2 * var(--edge))">
-    <button class="hero-pause" type="button" aria-label="{T("Pause slideshow")}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
-    {"".join(dots)}
+  <div class="hero-ctl" hidden>
+    <button class="prev" type="button" aria-label="{T('Previous selection')}">{arrow}</button>
+    <div class="chapter-tabs">{"".join(tabs)}</div>
+    <span class="now" aria-live="polite" aria-atomic="true"></span>
+    <button class="next" type="button" aria-label="{T('Next selection')}">{arrow}</button>
   </div>
 </section>
 """
+
+
+def build_home(v):
+    img = base("") + "img/"
+    site = base("") + "../"
+    hero = opening(img)
     chapters = []
     for k, c in enumerate(CHAPTERS):
         rows = []
+        more = (f'<a class="all-portraits" href="portrait/">{T("All portraits")} <span aria-hidden="true">↗</span></a>'
+                if c["title"] == "Portraits" else "")
         for i in range(0, len(c["series"]), c["per_row"]):
             row = [BY_SLUG[x] for x in c["series"][i:i + c["per_row"]]]
-            total = sum(ar(x["cover"]) for x in row)
+            total = sum(ar(index_cover(x)) for x in row)
             if c["per_row"] == 4:     # two pairs: one row of four on a wide screen, two rows of two on a narrower one
                 pairs = [row[:2], row[2:]]
-                inner = "".join(f'<div class="card-pair" style="--sum:{sum(ar(x["cover"]) for x in pr):.4f}">'
-                                + "".join(card(x, "", img, total, sum(ar(y["cover"]) for y in pr)) for x in pr) + "</div>"
+                inner = "".join(f'<div class="card-pair" style="--sum:{sum(ar(index_cover(x)) for x in pr):.4f}">'
+                                + "".join(card(x, "", img, total, sum(ar(index_cover(y)) for y in pr)) for x in pr) + "</div>"
                                 for pr in pairs if pr)
             else:
-                inner = "".join(card(x, "", img, total) for x in row)
+                inner = "".join(card(x, "", img, total, portraits=c["title"] == "Portraits") for x in row)
             rows.append(f'<div class="card-row r{c["per_row"]}" style="--sum:{total:.4f};--n:{len(row)}">{inner}</div>')
         chapters.append(f"""<section class="chapter"{' id="series"' if k == 0 else ""}>
-  <header class="chapter-head"><h2>{E(T(c["title"]))}</h2><p>{E(T(c["note"]))}</p></header>
+  <header class="chapter-head"><h2>{E(T(c["title"]))}</h2><p>{E(T(c["note"]))}</p>{more}</header>
   <div class="cards">{"".join(rows)}</div>
 </section>""")
     about = "".join(f"<p>{E(T(x))}</p>" for x in ABOUT)
@@ -661,11 +690,11 @@ def build_home(v):
 </section>"""
     if LANG == "zh":
         title = "摄影 – Jichu Mao"
-        desc = f"Jichu Mao 的摄影作品，2025–2026：{len(ORDER)} 张照片，{len(SERIES)} 个系列，从加州海岸到夜色中的澳门。"
+        desc = f"Jichu Mao 在 2025 至 2026 年拍摄的 {len(SERIES)} 个系列，共 {len(ORDER)} 张照片，涵盖人像、旅行、风光、城市夜景与实验摄影。"
     else:
         title = "Photographs – Jichu Mao"
-        desc = f"Photographs by Jichu Mao, 2025 to 2026: {len(ORDER)} pictures in {len(SERIES)} series, from the California coast to Macau at night."
-    return page(title=title, rel="", body=body, og="index", v=v, scripts=("hero.js",), desc=desc)
+        desc = f"Explore {len(SERIES)} series by Jichu Mao, with {len(ORDER)} photographs of people, landscapes and cities made in 2025 and 2026."
+    return page(title=title, rel="", body=body, og="index", v=f"{v}-p2", scripts=("hero.js",), desc=desc)
 
 
 def build_series(i, v):

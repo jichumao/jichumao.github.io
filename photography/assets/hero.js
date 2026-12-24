@@ -1,60 +1,69 @@
-/* Opening slideshow on the index page. Without JavaScript only the first
-   picture shows. Later pictures are fetched one ahead, not all at once. */
+/* The rail scrolls natively. On small screens each portrait has its own snap point. */
 (function () {
   "use strict";
   var hero = document.querySelector(".hero");
   if (!hero) return;
-  var slides = Array.prototype.slice.call(hero.querySelectorAll(".slide"));
-  var dots = Array.prototype.slice.call(hero.querySelectorAll(".dot"));
-  var pause = hero.querySelector(".hero-pause");
-  if (slides.length < 2) { if (pause) pause.parentNode.hidden = true; return; }
+  var rail = hero.querySelector(".slides");
+  var spreads = Array.from(rail.querySelectorAll(".spread"));
+  var frames = Array.from(rail.querySelectorAll(".slide"));
+  var tabs = Array.from(hero.querySelectorAll(".chapter-tab"));
+  var controls = hero.querySelector(".hero-ctl");
+  var now = hero.querySelector(".now");
+  var single = matchMedia("(max-aspect-ratio: 1/1)");
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  var current, target, timer;
 
-  var at = 0, want = 0, timer = null, paused = false;
-  var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  function load(i) {
-    Array.prototype.forEach.call(slides[i].querySelectorAll("[data-srcset]"), function (n) {
-      n.srcset = n.getAttribute("data-srcset"); n.removeAttribute("data-srcset");
+  function stops() { return single.matches ? frames : spreads; }
+  function at() { return Math.round(rail.scrollLeft / rail.clientWidth) || 0; }
+  function show() {
+    var items = stops();
+    var index = Math.max(0, Math.min(at(), items.length - 1));
+    var item = items[index];
+    if (current === item) return;
+    current = item;
+    var spread = item.closest(".spread");
+    tabs.forEach(function (button, i) {
+      if (spreads[i] === spread) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
     });
+    now.textContent = spread.dataset.label;
+    var count = document.createElement("small");
+    count.textContent = String(index + 1).padStart(2, "0") + " / " + String(items.length).padStart(2, "0");
+    now.appendChild(count);
   }
-
-  function show(i) {
-    i = (i + slides.length) % slides.length;
-    if (i === at) return;
-    want = i; load(i);
-    var img = slides[i].querySelector("img");
-    var go = function () {
-      if (want !== i) return;
-      slides[at].classList.remove("on"); slides[at].setAttribute("aria-hidden", "true"); slides[at].tabIndex = -1;
-      dots[at].removeAttribute("aria-current");
-      at = i;
-      slides[at].classList.add("on"); slides[at].removeAttribute("aria-hidden"); slides[at].tabIndex = 0;
-      dots[at].setAttribute("aria-current", "true");
-      load((at + 1) % slides.length);
-    };
-    if (img.complete && img.naturalWidth) go();
-    else if (img.decode) img.decode().then(go, go);
-    else { img.addEventListener("load", go, { once: true }); img.addEventListener("error", go, { once: true }); }
+  function go(i, instant) {
+    var n = stops().length;
+    target = (i + n) % n;
+    rail.scrollTo({left: target * rail.clientWidth,
+      behavior: instant || reduce.matches || Math.abs(at() - target) > 1 ? "auto" : "smooth"});
+    if (target === at()) { target = null; show(); }
   }
-
-  function stop() { clearInterval(timer); timer = null; }
-  function play() {
-    stop();
-    if (!paused && !still && !document.hidden) timer = setInterval(function () { show(at + 1); }, 6000);
-  }
-
-  dots.forEach(function (d, i) { d.addEventListener("click", function () { show(i); play(); }); });
-  pause.addEventListener("click", function () {
-    paused = !paused;
-    pause.setAttribute("aria-pressed", String(paused));
-    var zh = /^zh/.test(document.documentElement.lang);
-    pause.setAttribute("aria-label", paused ? (zh ? "播放轮播" : "Play slideshow") : (zh ? "暂停轮播" : "Pause slideshow"));
-    play();
+  function step(direction) { go((target == null ? at() : target) + direction); }
+  rail.addEventListener("scroll", function () {
+    show();
+    clearTimeout(timer);
+    timer = setTimeout(function () { target = null; }, 130);
+  }, {passive:true});
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener("click", function () { go(i); });
   });
-  document.addEventListener("visibilitychange", play);
-  if (still) pause.hidden = true;   // nothing moves on its own; the bars still switch pictures
-  // fetch the second picture only once the page itself has finished loading
-  var warm = function () { setTimeout(function () { load(1); }, 1500); };
-  if (document.readyState === "complete") warm(); else window.addEventListener("load", warm);
-  play();
+  controls.querySelector(".prev").addEventListener("click", function () { step(-1); });
+  controls.querySelector(".next").addEventListener("click", function () { step(1); });
+  hero.addEventListener("keydown", function (event) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+    event.preventDefault();
+    step(event.key === "ArrowLeft" ? -1 : 1);
+    if (event.target.closest(".slide")) {
+      var item = stops()[target == null ? at() : target];
+      (single.matches ? item : item.querySelector(".slide")).focus({preventScroll:true});
+    }
+  });
+  window.addEventListener("resize", function () {
+    if (!current) return;
+    var anchor = current.matches(".slide") ? current : current.querySelector(".slide");
+    go(stops().indexOf(single.matches ? anchor : anchor.closest(".spread")), true);
+  });
+  controls.hidden = false;
+  show();
 })();
