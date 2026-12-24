@@ -9,6 +9,15 @@ tools/photography.py (title, place, note) and add a line here.
 """
 
 ZH = {
+    "Marina Bay": "滨海湾",
+    "Singapore": "新加坡",
+    "Katong": "加东",
+    "Sultan Mosque": "苏丹回教堂",
+    "Fort Canning Park": "福康宁公园",
+    "Cloud Forest": "云雾林",
+    "Sentosa": "圣淘沙",
+    "Gardens by the Bay": "滨海湾花园",
+    "Two towers framed a passing plane. After dark, their lights rippled across the bay.": "白天，两座塔楼间恰好框住一架飞机。入夜，塔下的灯火在水面上晃成碎金。",
     "Fragments of Winter": "冬日片刻",
     "Stanford, California": "加州斯坦福",
     "Low sun along the colonnade. Two small flowers mark a page.": "廊下斜阳，书页间两枝花。",
@@ -55,7 +64,7 @@ ZH = {
     "California at the end of the day: fog over the ridges, salt ponds, dry hills and the Pacific.": "一天将尽时的加州：山脊上的雾、盐池、干草山丘和太平洋。",
     "Macau, Zhuhai and Guangzhou in January, and San Francisco on the Fourth of July.": "一月的澳门、珠海和广州，以及独立日的旧金山。",
     "Three sessions: a café, a park at dusk, a rooftop at night.": "三组拍摄：咖啡馆、黄昏的公园、夜晚的天台。",
-    "The Jersey Shore in March, a Pennsylvania gorge in October, a tea estate in Zhejiang in December.": "三月的新泽西海岸，十月的宾州峡谷，十二月的浙江茶园。",
+    "Shophouses in Singapore, the Jersey Shore, a gorge in Pennsylvania and the tea hills of Zhejiang.": "新加坡的店屋、新泽西的海岸、宾州的峡谷和浙江的茶山。",
     "A subway car built in Unreal Engine, photographed off a monitor.": "在虚幻引擎里搭的一节地铁车厢，对着显示器拍下来。",
 
     # series titles
@@ -143,13 +152,23 @@ ZH = {
     "I’m Jichu Mao. I work on real-time rendering and GPU performance, and I photograph on the side: "
     "landscapes, cities after dark, and now and then a portrait.":
         "我是 Jichu Mao，做实时渲染和 GPU 性能方面的工作，业余拍照：风光、入夜后的城市，偶尔也拍人像。",
-    "These pictures were made in 2025 and 2026 in California, on the East Coast of the United States and in "
-    "China, on a Sony α7C II and a Canon EOS 5D Mark IV.":
-        "这些照片拍摄于 2025 至 2026 年，地点在加州、美国东海岸和中国，使用索尼 α7C II 和佳能 EOS 5D Mark IV。",
+    "These pictures were made in 2025 and 2026 in California, on the East Coast of the United States, "
+    "in China and in Singapore, on a Sony α7C II and a Canon EOS 5D Mark IV.":
+        "这些照片拍摄于 2025 至 2026 年，地点在加州、美国东海岸、中国和新加坡，使用索尼 α7C II 和佳能 EOS 5D Mark IV。",
 }
 
 # One description per photograph, in Chinese (alt text). Same numbers as ALT in tools/photography.py.
 ALT_ZH = {
+    426: "一架客机掠过滨海湾金沙两座玻璃塔楼之间的空隙。",
+    427: "从红瓦屋顶之间望去，一条笔直的街道伸向高楼深处。",
+    428: "一排蓝灰与玫瑰色的店屋，浅色百叶窗上方排着细密的雕花。",
+    429: "雕花拱门中，苏丹回教堂的金色穹顶正好落在中央。",
+    430: "从福康宁的弧形楼梯向上看，阳光穿过树冠，照亮石墙边的藤蔓。",
+    431: "弧形玻璃穹顶下，游人沿着云雾林的空中步道穿过绿荫。",
+    432: "夕阳从云缝里照到海面，远岸的工业塔架连成一排剪影。",
+    433: "粉蓝色的暮云下，新加坡摩天观景轮高出桥面。",
+    434: "暮色深蓝，超级树的金属枝条间亮起粉色的灯。",
+    435: "金沙的三座塔楼亮起窗灯，金色倒影随滨海湾的水波起伏。",
     417: "她倚着石柱垂下目光，斜阳掠过脸颊。",
     418: "她穿黑裙、围格纹围巾，从拱廊的阴影里走进阳光。",
     419: "她在长廊里回头，发梢透着金光。",

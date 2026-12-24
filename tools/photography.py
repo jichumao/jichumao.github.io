@@ -66,7 +66,11 @@ def comma():
 #   link   optional. (text, page on the main site) shown under the note.
 #   title_zh  optional. The series' own title in the Chinese edition, when it is not a translation of `title`
 #          (Jichu's titles for his city sets); otherwise the Chinese edition translates `title` through ZH.
+#   keep_title_zh   fit a short Chinese title and its version on one line.
 SERIES = [
+    dict(slug="singapore", title="Singapore, Revisited", title_zh="坡县记忆 2.0", keep_title_zh=True, where="", when="November 2026",
+         note="Two towers framed a passing plane. After dark, their lights rippled across the bay.",
+         rows=[[426, 427], [428, 429], [430, 431], [432, 433], [434, 435]], cover=426, focus="50% 50%"),
     dict(slug="fragments-of-winter", title="Fragments of Winter", where="Stanford, California", when="December 2026",
          note="Low sun along the colonnade. Two small flowers mark a page.",
          rows=[[417, 418], [419, 420, 421], [422, 423], [424, 425]], cover=417, focus="50% 35%"),
@@ -129,8 +133,8 @@ CHAPTERS = [
          series=["above-the-fog", "salt", "dry-hills", "pacific"], per_row=2),
     dict(title="Cities after dark", note="Macau, Zhuhai and Guangzhou in January, and San Francisco on the Fourth of July.",
          series=["macau", "zhuhai", "guangzhou", "fourth-of-july"], per_row=2),
-    dict(title="Journeys", note="The Jersey Shore in March, a Pennsylvania gorge in October, a tea estate in Zhejiang in December.",
-         series=["off-season", "pennsylvania", "tea-hills"], per_row=3),
+    dict(title="Journeys", note="Shophouses in Singapore, the Jersey Shore, a gorge in Pennsylvania and the tea hills of Zhejiang.",
+         series=["singapore", "off-season", "pennsylvania", "tea-hills"], per_row=4),
     dict(title="Portraits", note="Winter light at Stanford, tulips in the studio, a café and a rooftop at night.",
          series=["fragments-of-winter", "kaikai", "through-the-flowers", "rose", "rooftop"], per_row=3),
     dict(title="Experiment", note="A subway car built in Unreal Engine, photographed off a monitor.",
@@ -143,6 +147,7 @@ CHAPTERS = [
 SLIDES = [
     (12, 1, "above-the-fog"),
     (424, 417, "fragments-of-winter"),
+    (434, 426, "singapore"),
     (240, 238, "zhuhai"),
     (288, 284, "off-season"),
     (221, 308, "guangzhou"),
@@ -155,15 +160,15 @@ SLIDES = [
 # Subject pages. A photograph can be listed under more than one subject; every photograph needs at least one.
 SUBJECTS = [
     dict(slug="landscape", title="Landscape",
-         photos=[4, 3, 7, 13, 12, 16, 58, 57, 62, 52, 71, 73, 74, 77, 79, 68, 80, 200, 187]),
+         photos=[430, 432, 4, 3, 7, 13, 12, 16, 58, 57, 62, 52, 71, 73, 74, 77, 79, 68, 80, 200, 187]),
     dict(slug="coast", title="Coast",
-         photos=[94, 97, 95, 96, 101, 103, 102, 100, 98, 104, 223, 225, 261, 390, 284, 289, 288]),
+         photos=[432, 94, 97, 95, 96, 101, 103, 102, 100, 98, 104, 223, 225, 261, 390, 284, 289, 288]),
     dict(slug="night", title="Night",
-         photos=[251, 252, 255, 308, 220, 221, 114, 117, 116, 118, 120, 122, 206, 205, 240, 238, 18, 20, 25, 80]),
+         photos=[434, 435, 251, 252, 255, 308, 220, 221, 114, 117, 116, 118, 120, 122, 206, 205, 240, 238, 18, 20, 25, 80]),
     dict(slug="architecture", title="Architecture",
-         photos=[242, 241, 249, 251, 252, 64, 63, 214, 216, 213, 215, 197, 202, 206, 230, 232, 240, 363, 267, 373, 374]),
+         photos=[426, 427, 428, 429, 431, 433, 435, 242, 241, 249, 251, 252, 64, 63, 214, 216, 213, 215, 197, 202, 206, 230, 232, 240, 363, 267, 373, 374]),
     dict(slug="street", title="Street",
-         photos=[246, 247, 74, 368, 188, 194, 189, 214, 7]),
+         photos=[427, 428, 246, 247, 74, 368, 188, 194, 189, 214, 7]),
     dict(slug="portrait", title="Portrait",
          photos=[417, 418, 419, 420, 421, 423, 424, 425, 410, 411, 412, 414, 413, 415, 416, 401, 402, 403, 404, 405, 406, 407, 408, 409, 127, 136, 129, 132, 138, 142, 146, 18, 20, 25, 194, 189]),
     dict(slug="black-and-white", title="Black and White",
@@ -177,6 +182,7 @@ SUBJECTS = [
 #   at     where it goes on the map: one or more (latitude, longitude). Empty for a series made inside a computer.
 #   place  what the timeline shows under the title when the series has no "where" of its own.
 TIMELINE = {
+    "singapore": dict(date="2026-11-26", at=[(1.29, 103.85)], place="Singapore"),
     "fragments-of-winter": dict(date="2026-12-05", at=[(37.43, -122.17)]),
     "kaikai": dict(date="2026-12-02", at=[], place="Photo studio"),
     "through-the-flowers": dict(date="2026-12-02", at=[], place="Photo studio"),
@@ -198,6 +204,7 @@ TIMELINE = {
 # Names written on the globe, one per group of nearby places: (name, latitude, longitude, side).
 # side: "right" or "left" of the point.
 MAP_LABELS = [
+    ("Singapore", 1.29, 103.85, "right"),
     ("Bay Area", 37.55, -122.1, "left"),
     ("Pennsylvania and New Jersey", 40.0, -75.1, "right"),   # one spot on the globe: Allentown and the Jersey Shore
     ("Chongqing", 29.56, 106.55, "left"),
@@ -209,6 +216,8 @@ LAND = json.load(open(os.path.join(HERE, "footprint.json")))
 
 # Where a single photograph was taken, when that is more exact than its series' "where".
 PLACE = {
+    426: "Marina Bay", 427: "Singapore", 428: "Katong", 429: "Sultan Mosque", 430: "Fort Canning Park",
+    431: "Cloud Forest", 432: "Sentosa", 433: "Marina Bay", 434: "Gardens by the Bay", 435: "Marina Bay",
     242: "Grand Lisboa", 246: "Casino Lisboa", 252: "Wynn Palace, Cotai", 249: "The Venetian Macao, Cotai",
     251: "The Londoner Macao, Cotai", 308: "Canton Tower", 220: "Chigang Pagoda",
     221: "Haixin Bridge and Zhujiang New Town", 232: "Zhuhai Opera House", 240: "Zhuhai Opera House",
@@ -224,6 +233,16 @@ PLACE = {
 
 # One plain description per photograph (used as alt text).
 ALT = {
+    426: "A plane crosses the gap between two glass towers of Marina Bay Sands.",
+    427: "A straight street runs from red tile roofs into a cluster of high-rises.",
+    428: "Carved trim and pale shutters line a row of blue, grey and rose shophouses.",
+    429: "A carved arch frames the gold dome of Sultan Mosque.",
+    430: "Sunlight filters through a tree canopy above the curved staircase at Fort Canning.",
+    431: "Visitors cross a high walkway beneath the curved glass roof of the Cloud Forest.",
+    432: "Slender industrial towers stand in silhouette across the water as the evening light breaks through the clouds.",
+    433: "The Singapore Flyer rises above a bridge under pink and blue clouds.",
+    434: "Pink light spreads through the crowns of the Supertrees against a deep blue sky.",
+    435: "Three towers rise above the golden lights reflected in Marina Bay.",
     417: "A stripe of winter sunlight crosses her cheek as she leans against a stone column.",
     418: "In a black dress and a checked scarf, she steps into the light beneath the arches.",
     419: "She looks back down the arcade, the sun catching the ends of her hair.",
@@ -371,8 +390,8 @@ ALT = {
 ABOUT = [
     "I’m Jichu Mao. I work on real-time rendering and GPU performance, and I photograph on the side: "
     "landscapes, cities after dark, and now and then a portrait.",
-    "These pictures were made in 2025 and 2026 in California, on the East Coast of the United States and in "
-    "China, on a Sony α7C II and a Canon EOS 5D Mark IV.",
+    "These pictures were made in 2025 and 2026 in California, on the East Coast of the United States, "
+    "in China and in Singapore, on a Sony α7C II and a Canon EOS 5D Mark IV.",
 ]
 
 BY_SLUG = {s["slug"]: s for s in SERIES}
@@ -649,7 +668,8 @@ def build_series(i, v):
     meta = meta_line(s)
     title, note = ST(s), T(s["note"])
     link = f'<p class="how"><a href="{site}{s["link"][1]}">{E(T(s["link"][0]))}</a></p>' if s.get("link") else ""
-    panel = (f'<div class="panel"><h1>{E(title)}</h1>'
+    heading = ' style="white-space:nowrap;font-size:clamp(36px, 4vw, 58px)"' if LANG == "zh" and s.get("keep_title_zh") else ""
+    panel = (f'<div class="panel"><h1{heading}>{E(title)}</h1>'
              + (f'<p class="where">{E(meta)}</p>' if meta else "")
              + (f'<p>{E(note)}</p>' if note else "")
              + link
@@ -753,12 +773,12 @@ def build_timeline(v):
 
     places = sum(1 for s in series if TIMELINE[s["slug"]]["at"])
     if LANG == "zh":
-        sub = f"{len(SERIES)} 个系列、{len(ORDER)} 张照片，{span}，在美国和中国。"
+        sub = f"{len(SERIES)} 个系列、{len(ORDER)} 张照片，{span}，在美国、中国和新加坡。"
         desc = f"Jichu Mao 的摄影足迹：{len(SERIES)} 个系列由近到远排列，{span}，附拍摄地点的地球图。"
         full = "足迹 – Jichu Mao 摄影"
     else:
-        sub = f"{len(SERIES)} series and {len(ORDER)} photographs, {span}, in the United States and China."
-        desc = f"Photographs by Jichu Mao, newest first, {span}, on a globe of where they were made: {places} places in the United States and China."
+        sub = f"{len(SERIES)} series and {len(ORDER)} photographs, {span}, in the United States, China and Singapore."
+        desc = f"Photographs by Jichu Mao, newest first, {span}, on a globe of where they were made: {places} places in the United States, China and Singapore."
         full = "Timeline – Photographs by Jichu Mao"
     body = f"""<div class="head"><h1>{T("Timeline")}</h1><p class="count">{E(sub)}</p></div>
 <div class="tl">
