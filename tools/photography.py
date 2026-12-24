@@ -70,7 +70,7 @@ def comma():
 SERIES = [
     dict(slug="singapore", title="Singapore, Revisited", title_zh="坡县记忆 2.0", keep_title_zh=True, where="", when="November 2026",
          note="Two towers framed a passing plane. After dark, their lights rippled across the bay.",
-         rows=[[426, 427], [428, 429], [430, 431], [432, 433], [434, 435]], cover=426, focus="50% 50%"),
+         rows=[[426, 427], [428, 429], [436], [430, 431, 437], [432, 433], [438], [434], [435]], cover=426, focus="50% 50%"),
     dict(slug="fragments-of-winter", title="Fragments of Winter", where="Stanford, California", when="December 2026",
          note="Low sun along the colonnade. Two small flowers mark a page.",
          rows=[[417, 418], [419, 420, 421], [422, 423], [424, 425]], cover=417, focus="50% 35%"),
@@ -160,13 +160,13 @@ SLIDES = [
 # Subject pages. A photograph can be listed under more than one subject; every photograph needs at least one.
 SUBJECTS = [
     dict(slug="landscape", title="Landscape",
-         photos=[430, 432, 4, 3, 7, 13, 12, 16, 58, 57, 62, 52, 71, 73, 74, 77, 79, 68, 80, 200, 187]),
+         photos=[430, 437, 432, 4, 3, 7, 13, 12, 16, 58, 57, 62, 52, 71, 73, 74, 77, 79, 68, 80, 200, 187]),
     dict(slug="coast", title="Coast",
          photos=[432, 94, 97, 95, 96, 101, 103, 102, 100, 98, 104, 223, 225, 261, 390, 284, 289, 288]),
     dict(slug="night", title="Night",
-         photos=[434, 435, 251, 252, 255, 308, 220, 221, 114, 117, 116, 118, 120, 122, 206, 205, 240, 238, 18, 20, 25, 80]),
+         photos=[438, 434, 435, 251, 252, 255, 308, 220, 221, 114, 117, 116, 118, 120, 122, 206, 205, 240, 238, 18, 20, 25, 80]),
     dict(slug="architecture", title="Architecture",
-         photos=[426, 427, 428, 429, 431, 433, 435, 242, 241, 249, 251, 252, 64, 63, 214, 216, 213, 215, 197, 202, 206, 230, 232, 240, 363, 267, 373, 374]),
+         photos=[426, 427, 428, 429, 436, 431, 433, 435, 242, 241, 249, 251, 252, 64, 63, 214, 216, 213, 215, 197, 202, 206, 230, 232, 240, 363, 267, 373, 374]),
     dict(slug="street", title="Street",
          photos=[427, 428, 246, 247, 74, 368, 188, 194, 189, 214, 7]),
     dict(slug="portrait", title="Portrait",
@@ -218,6 +218,7 @@ LAND = json.load(open(os.path.join(HERE, "footprint.json")))
 PLACE = {
     426: "Marina Bay", 427: "Singapore", 428: "Katong", 429: "Sultan Mosque", 430: "Fort Canning Park",
     431: "Cloud Forest", 432: "Sentosa", 433: "Marina Bay", 434: "Gardens by the Bay", 435: "Marina Bay",
+    436: "Old Hill Street Police Station", 437: "Cloud Forest", 438: "Clarke Quay",
     242: "Grand Lisboa", 246: "Casino Lisboa", 252: "Wynn Palace, Cotai", 249: "The Venetian Macao, Cotai",
     251: "The Londoner Macao, Cotai", 308: "Canton Tower", 220: "Chigang Pagoda",
     221: "Haixin Bridge and Zhujiang New Town", 232: "Zhuhai Opera House", 240: "Zhuhai Opera House",
@@ -243,6 +244,9 @@ ALT = {
     433: "The Singapore Flyer rises above a bridge under pink and blue clouds.",
     434: "Pink light spreads through the crowns of the Supertrees against a deep blue sky.",
     435: "Three towers rise above the golden lights reflected in Marina Bay.",
+    436: "Three rows of shutters change from deep blue through green and yellow to red across a white facade.",
+    437: "Framed by ferns, a curved walkway emerges from the mist under the glass roof of the Cloud Forest.",
+    438: "Two boats float beside the lit shophouses of Clarke Quay as the sky turns blue at dusk.",
     417: "A stripe of winter sunlight crosses her cheek as she leans against a stone column.",
     418: "In a black dress and a checked scarf, she steps into the light beneath the arches.",
     419: "She looks back down the arcade, the sun catching the ends of her hair.",
